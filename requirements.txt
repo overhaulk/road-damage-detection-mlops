@@ -1,0 +1,9 @@
+ultralytics
+mlflow
+pandas
+matplotlib
+opencv-python
+pyyaml
+fastapi
+uvicorn
+python-multipart
