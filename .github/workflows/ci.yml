@@ -12,6 +12,8 @@ jobs:
         with:
           python-version: '3.12'
       - run: pip install '.[test]'
+      - run: pip install ruff==0.11.13
+      - run: ruff check src scripts tests
       - run: python -m unittest discover -s tests -v
       - name: Smoke-test the CPU inference container
         run: |

@@ -1,5 +1,8 @@
 # Road Damage Detection with YOLOv8
 
+The historical notebook split has measurable visual overlap. Replaying its seed-42 split on all 1,346 export images flagged nine cross-split candidate pairs, including five test images close to training examples. The reported 0.8141 mAP50 describes that split only. [Inspect the pairs](evaluation/visual-overlap.json)
+
+
 A pothole detector experiment with dataset validation, a repeatable training entry point, and a local FastAPI image inference service. The original Colab notebook records the training and test run. The source package adds tooling to reuse the workflow with your own licensed splits and trusted checkpoint.
 
 [Evaluation demo](https://overhaulk.github.io/road-damage-detection-mlops/) · [CI](https://github.com/overhaulk/road-damage-detection-mlops/actions) · [Releases](https://github.com/overhaulk/road-damage-detection-mlops/releases) · [Original notebook](road_damage_yolov8_mlops_colab.ipynb)
@@ -50,3 +53,11 @@ curl -H "Content-Type: image/jpeg" --data-binary @road.jpg "http://127.0.0.1:800
 - [`tests`](tests/) covers dataset split validation, upload limits, readiness, and error handling.
 
 The next evaluation step is a separately sourced test set grouped by road, camera, or capture session. The validator catches byte-identical images. Near-duplicate frames still require a separate check. Project-authored code is in [LICENSE](LICENSE). Ultralytics and its weights have separate [license terms](https://www.ultralytics.com/license). Check the terms before redistributing a model or serving it publicly.
+
+## Audit and serving decisions
+
+Run `python scripts/audit_original_split.py PATH_TO_TRAIN_IMAGES` after an editable install with the API or test dependencies. It compares 64-bit grayscale difference hashes at Hamming distance four or less. A match calls for visual review. Crops, rotations and adjacent road scenes can still escape detection. The training script stops on flagged pairs before loading a model.
+
+The API counts streamed request bytes before buffering each chunk, then checks decoded image dimensions. These limits address different sources of memory usage. The lock around the shared Ultralytics detector serializes inference within one process. Each additional worker loads its own detector.
+
+Codex assisted with the service, overlap audit, regression tests and documentation.

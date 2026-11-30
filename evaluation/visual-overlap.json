@@ -1,0 +1,80 @@
+{
+  "method": "64-bit dHash, Hamming distance <= 4",
+  "split_seed": 42,
+  "images": {
+    "train": 1078,
+    "val": 134,
+    "test": 134
+  },
+  "candidate_pairs": 9,
+  "pairs_by_split": {
+    "val-train": 4,
+    "test-train": 5
+  },
+  "affected_test_images": 5,
+  "pairs": [
+    [
+      "val",
+      "po_2636_jpg.rf.84286c265467a08ea4f719b71cb2ad8d.jpg",
+      "train",
+      "po_2636_jpg.rf.917389d99152e108bae4e9d5c82d6185.jpg",
+      0
+    ],
+    [
+      "val",
+      "po_247_jpg.rf.8c7d120de330ff1c632270a22eb53cb3.jpg",
+      "train",
+      "po_247_jpg.rf.bd9329e0bf19a28fbc2e1d94338e3255.jpg",
+      0
+    ],
+    [
+      "val",
+      "po_2514_jpg.rf.fa3cb70c6ede5f0fc60e6431f27b03fd.jpg",
+      "train",
+      "po_2514_jpg.rf.ffa9882a9402874b73e7862ab749e871.jpg",
+      0
+    ],
+    [
+      "val",
+      "po_245_jpg.rf.e308501482a53e30c14d9c83b457cc0b.jpg",
+      "train",
+      "po_245_jpg.rf.94ccc0d452c6108ce623ce28d306e8ac.jpg",
+      0
+    ],
+    [
+      "test",
+      "img-195_jpg.rf.1af4b4ee31ace5e9748a2af9f9a57e9b.jpg",
+      "train",
+      "img-195_jpg.rf.2728a384c75d2c5100604f7c5c47ac1a.jpg",
+      0
+    ],
+    [
+      "test",
+      "po_247_jpg.rf.22d45743ea6b31464405784007edda4f.jpg",
+      "train",
+      "po_247_jpg.rf.8dc223d4ca3a476aad2b33934e15c349.jpg",
+      0
+    ],
+    [
+      "test",
+      "po_2816_jpg.rf.b3d1b7d0b9621c37ebf61bf21cc3763d.jpg",
+      "train",
+      "po_15_jpg.rf.cf479a3aa9b1fee763afb0afab4edbd4.jpg",
+      2
+    ],
+    [
+      "test",
+      "po_2592_jpg.rf.9de55b7d18448cc7a257bbef7045c641.jpg",
+      "train",
+      "po_2592_jpg.rf.7b79eee37c9257df52ce176ee615e2f5.jpg",
+      0
+    ],
+    [
+      "test",
+      "po_246_jpg.rf.af34a27e7e1af8015e2c43598c872e92.jpg",
+      "train",
+      "po_246_jpg.rf.89ad46831d5e68fff2f7faace03ce237.jpg",
+      0
+    ]
+  ]
+}

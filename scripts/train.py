@@ -5,7 +5,8 @@ import json
 from pathlib import Path
 from tempfile import TemporaryDirectory
 
-from road_damage.dataset import validate_dataset
+from road_damage.dataset import IMAGE_SUFFIXES, validate_dataset
+from road_damage.overlap import candidates
 
 
 def main():
@@ -19,6 +20,12 @@ def main():
     splits = validate_dataset(args.dataset)
     if not args.weights.is_file():
         parser.error("Provide an existing trusted local checkpoint.")
+    images = {split: sorted(p for p in (record["path"] / "images").iterdir()
+                            if p.suffix.lower() in IMAGE_SUFFIXES)
+              for split, record in splits.items()}
+    pair = next(candidates(images), None)
+    if pair:
+        parser.error(f"Review cross-split visual similarity before training: {pair}")
     from ultralytics import YOLO
     config = {split: (record["path"] / "images").as_posix() for split, record in splits.items()}
     config["names"] = ["pothole"]
