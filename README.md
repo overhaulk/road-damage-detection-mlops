@@ -1,98 +1,52 @@
-# Road Damage Detection MLOps Pipeline
+# Road Damage Detection with YOLOv8
 
-Object detection project for pothole and road damage detection using YOLOv8, Colab training, MLflow experiment tracking, and deployment planning.
+A pothole detector experiment with dataset validation, a repeatable training entry point, and a local FastAPI image inference service. The original Colab notebook records the training and test run. The source package adds tooling to reuse the workflow with your own licensed splits and trusted checkpoint.
 
-## Overview
+[Evaluation demo](https://overhaulk.github.io/road-damage-detection-mlops/) · [CI](https://github.com/overhaulk/road-damage-detection-mlops/actions) · [Releases](https://github.com/overhaulk/road-damage-detection-mlops/releases) · [Original notebook](road_damage_yolov8_mlops_colab.ipynb)
 
-This project trains a YOLOv8 model to detect potholes in road images. It is structured as an MLOps-style project rather than only a notebook experiment: the workflow includes dataset validation, train/validation/test handling, model evaluation, MLflow tracking, artifact logging, and API deployment planning.
+## Recorded baseline
 
-## Notebook
+The Colab test run used YOLOv8n on 134 images with 262 pothole annotations.
 
-- [Road damage YOLOv8 MLOps Colab notebook](notebooks/road_damage_yolov8_mlops_colab.ipynb)
-
-## Dataset
-
-Dataset source: Roboflow YOLOv8 export for road pothole detection.
-
-Class:
-
-```text
-pothole
-```
-
-The original local export was train-only, so the notebook creates validation and test splits from the training folder for the starter experiment. For stronger evaluation, a future version should use a proper Roboflow train/validation/test export.
-
-See [dataset notes](docs/DATASET.md).
-
-## Methods
-
-- YOLOv8 object detection
-- Dataset structure inspection
-- Automatic `data.yaml` path repair
-- Train/validation/test split creation for train-only exports
-- Test-set evaluation
-- MLflow experiment tracking with SQLite backend
-- Model artifact logging
-- ONNX export
-- FastAPI deployment sketch
-
-## Results
-
-YOLOv8 baseline test metrics:
-
-| Metric | Value |
-|---|---:|
+| Metric | Result |
+| --- | ---: |
 | mAP50 | 0.8141 |
-| mAP50-95 | 0.4547 |
+| mAP50–95 | 0.4547 |
 | Precision | 0.8074 |
 | Recall | 0.7366 |
 
-Validation details:
+The gap between mAP50 and mAP50–95 matters for this task because stricter overlap thresholds penalize loosely placed boxes. The notebook derived its test set from the original training export. Road, camera, and time independence were not established, so the numbers describe that split only. [Dataset provenance](DATASET.md) · [Recorded metrics](evaluation/notebook-baseline.json).
 
-```text
-Test images: 134
-Instances: 262
-GPU: Tesla T4
-Ultralytics: 8.4.84
+## Validate and train
+
+Use Python 3.11 or later. Obtain an authorized YOLO export and a trusted local YOLOv8 initialization checkpoint.
+
+```bash
+python -m pip install -e ".[api,test,model]"
+road-damage-data /path/to/dataset
+python scripts/train.py /path/to/dataset --weights /path/to/yolov8n.pt --device cpu
+python -m unittest discover -s tests -v
 ```
 
-## MLOps Highlights
+The validator requires distinct train, validation, and test directories and checks exact cross-split duplicates, missing labels, and normalized box geometry. Training records test metrics beside its output checkpoint. The historical notebook remains available for the Colab workflow, including MLflow setup and ONNX export.
 
-- Uses MLflow to log experiment parameters, metrics, plots, and model artifacts.
-- Uses SQLite-backed MLflow tracking instead of the deprecated filesystem-only backend.
-- Keeps dataset and model artifacts out of GitHub.
-- Includes deployment planning with FastAPI.
+## Serve a checkpoint
 
-## Limitations
+Set `ROAD_DAMAGE_WEIGHTS` to a trusted local `.pt` file, then run `uvicorn road_damage.api:create_app --factory`. For a container deployment:
 
-- The current split is generated from a train-only export.
-- Real road environments include shadows, blur, different road surfaces, occlusion, and camera angle variation.
-- More robust evaluation should use a separate held-out dataset or a proper Roboflow split.
+```bash
+docker build -t road-damage .
+docker run --rm -p 127.0.0.1:8000:8000 -e ROAD_DAMAGE_WEIGHTS=/weights/best.pt -v "/path/to/weights:/weights:ro" road-damage
+curl http://127.0.0.1:8000/ready
+curl -H "Content-Type: image/jpeg" --data-binary @road.jpg "http://127.0.0.1:8000/predict?confidence=0.25"
+```
 
-## Next Improvements
+`/health` checks the process, `/ready` checks model availability, and `/predict` returns image dimensions and boxes with labels and confidence. The API limits upload bytes and decoded pixels. The hosted page displays the historical evaluation. The source release excludes the dataset and trained pothole checkpoint. Container CI uses a randomly initialized YOLOv8n checkpoint to test the request path independently of detector accuracy.
 
-- Export a proper train/validation/test dataset from Roboflow.
-- Compare YOLOv8n, YOLOv8s, and YOLOv8m.
-- Add MLflow run comparison screenshots.
-- Add FastAPI endpoint implementation.
-- Dockerize the API.
-- Add latency and confidence monitoring.
+## Source and limitations
 
-## Tech Stack
+- [`src/road_damage`](src/road_damage/) contains dataset checks and FastAPI inference.
+- [`scripts/train.py`](scripts/train.py) provides the training and test entry point.
+- [`tests`](tests/) covers dataset split validation, upload limits, readiness, and error handling.
 
-- Python
-- Ultralytics YOLOv8
-- PyTorch
-- MLflow
-- SQLite
-- OpenCV
-- FastAPI
-- Google Colab
-
-## Resume Bullet
-
-Developed an end-to-end road damage detection pipeline using YOLOv8, Roboflow dataset exports, MLflow experiment tracking, dataset path validation, model artifact logging, and FastAPI deployment planning.
-
-## License
-
-Code is released under the MIT License. Dataset usage must follow the original dataset license and terms.
+The next evaluation step is a separately sourced test set grouped by road, camera, or capture session. The validator catches byte-identical images. Near-duplicate frames still require a separate check. Project-authored code is in [LICENSE](LICENSE). Ultralytics and its weights have separate [license terms](https://www.ultralytics.com/license). Check the terms before redistributing a model or serving it publicly.
