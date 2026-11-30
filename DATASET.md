@@ -41,6 +41,6 @@ data/
 
 If only `train/images` and `train/labels` exist, the notebook creates validation and test splits for the starter experiment.
 
-## Recommended Final Dataset Setup
+## External test source
 
-For a stronger final result, export a proper train/validation/test split from Roboflow and rerun the notebook.
+The external CPU trial uses all 22 RGB frames and matched pixel masks from Fan stereo dataset 1. See the [experiment and mask conversion](README.md#external-road-experiment).

@@ -44,7 +44,7 @@ curl http://127.0.0.1:8000/ready
 curl -H "Content-Type: image/jpeg" --data-binary @road.jpg "http://127.0.0.1:8000/predict?confidence=0.25"
 ```
 
-`/health` checks the process, `/ready` checks model availability, and `/predict` returns image dimensions and boxes with labels and confidence. The API limits upload bytes and decoded pixels. The hosted page displays the historical evaluation. The source release excludes the dataset and trained pothole checkpoint. Container CI uses a randomly initialized YOLOv8n checkpoint to test the request path independently of detector accuracy.
+`/health` checks the process, `/ready` checks model availability, and `/predict` returns image dimensions and boxes with labels and confidence. The API limits upload bytes and decoded pixels. The hosted page displays both recorded evaluations. The source release excludes the dataset and trained pothole checkpoint. Container CI uses a randomly initialized YOLOv8n checkpoint to test the request path independently of detector accuracy.
 
 ## Source and limitations
 
@@ -52,7 +52,25 @@ curl -H "Content-Type: image/jpeg" --data-binary @road.jpg "http://127.0.0.1:800
 - [`scripts/train.py`](scripts/train.py) provides the training and test entry point.
 - [`tests`](tests/) covers dataset split validation, upload limits, readiness, and error handling.
 
-The next evaluation step is a separately sourced test set grouped by road, camera, or capture session. The validator catches byte-identical images. Near-duplicate frames still require a separate check. Project-authored code is in [LICENSE](LICENSE). Ultralytics and its weights have separate [license terms](https://www.ultralytics.com/license). Check the terms before redistributing a model or serving it publicly.
+The next evaluation needs several independently captured roads and a stronger training baseline. The training workflow checks both exact duplicates and visual similarity candidates. Project-authored code is in [LICENSE](LICENSE). Ultralytics and its weights have separate [license terms](https://www.ultralytics.com/license). Check the terms before redistributing a model or serving it publicly.
+
+## External road experiment
+
+A fresh YOLOv8n trained from random initialization for five CPU epochs at 192 pixels on 96 training images, with 24 validation images. The script samples one variant per original filename and selects the checkpoint using validation. It then evaluates all 22 RGB frames in Rui Fan's stereo dataset 1. Each nonzero mask component of at least 16 pixels becomes a bounding box, yielding 22 annotated boxes. The visual overlap screen flagged no pairs across these splits.
+
+| Held-out source | Images | Boxes | Precision | Recall | mAP50 | mAP50–95 |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Fan stereo, dataset 1 | 22 | 22 | 0 | 0 | 0 | 0 |
+
+This small model failed on the external sequence. Training budget, initialization, image scale and source all differ from the historical run. The difference between scores cannot quantify leakage or a domain shift in isolation. These 22 related frames do not establish performance across roads.
+
+To reproduce, install the project with `pip install -e ".[model,api]"`. Supply the original train export and the upstream `dataset1` directory at revision `a6cc8e7354da4503b0ee03d15058df131a645195`, then run:
+
+```sh
+python scripts/external_trial.py /path/to/original/train /path/to/dataset1 ./external-run
+```
+
+The output directory must be new. The run writes the selected checkpoint and `external-results.json`. Fan et al. describe the source in *Pothole Detection Based on Disparity Transformation and Road Surface Modeling* (2019). [Source data and citations](https://github.com/ruirangerfan/stereo_pothole_datasets/tree/a6cc8e7354da4503b0ee03d15058df131a645195) · [Recorded evaluation](evaluation/external-results.json)
 
 ## Audit and serving decisions
 

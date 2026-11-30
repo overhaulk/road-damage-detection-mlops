@@ -21,7 +21,7 @@ jobs:
       - uses: actions/configure-pages@v5
       - run: |
           mkdir _site
-          cp demo/index.html _site/
+          cp demo/index.html evaluation/external-results.json _site/
           cp evaluation/notebook-baseline.json _site/results.json
       - uses: actions/upload-pages-artifact@v4
         with:

@@ -1,0 +1,18 @@
+{
+  "architecture": "YOLOv8n, random initialization",
+  "epochs": 5,
+  "imgsz": 192,
+  "seed": 42,
+  "train_images": 96,
+  "val_images": 24,
+  "external_images": 22,
+  "external_boxes": 22,
+  "source": "Rui Fan stereo_pothole_datasets, dataset1, a6cc8e7354da4503b0ee03d15058df131a645195",
+  "metrics": {
+    "metrics/precision(B)": 0.0,
+    "metrics/recall(B)": 0.0,
+    "metrics/mAP50(B)": 0.0,
+    "metrics/mAP50-95(B)": 0.0,
+    "fitness": 0.0
+  }
+}
