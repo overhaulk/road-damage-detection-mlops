@@ -1,0 +1,16 @@
+{
+  "status": "Historical Colab run",
+  "model": "YOLOv8n",
+  "images": 134,
+  "instances": 262,
+  "device": "Tesla T4",
+  "ultralytics": "8.4.76",
+  "epochs_requested": 30,
+  "metrics": {
+    "mAP50": 0.8141,
+    "mAP50-95": 0.4547,
+    "Precision": 0.8074,
+    "Recall": 0.7366
+  },
+  "limitations": "The test set came from the original training export. There is no independent road, time, or camera holdout. This repository does not ship the original dataset or trained pothole weights."
+}

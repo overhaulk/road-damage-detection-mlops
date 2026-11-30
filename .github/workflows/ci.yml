@@ -1,0 +1,25 @@
+name: Tests and container
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 18
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - run: pip install '.[test]'
+      - run: python -m unittest discover -s tests -v
+      - name: Smoke-test the CPU inference container
+        run: |
+          docker build -t road-damage .
+          docker run -d --name detector -p 127.0.0.1:8000:8000 --entrypoint sh road-damage -c 'python -c "from ultralytics import YOLO; YOLO(\"yolov8n.yaml\").save(\"/tmp/smoke.pt\")" && ROAD_DAMAGE_WEIGHTS=/tmp/smoke.pt exec uvicorn road_damage.api:create_app --factory --host 0.0.0.0 --port 8000'
+          curl --fail --retry 20 --retry-all-errors --retry-delay 2 http://127.0.0.1:8000/ready
+          python -c 'from PIL import Image; Image.new("RGB", (64, 48), "gray").save("/tmp/smoke.png")'
+          curl --fail http://127.0.0.1:8000/predict -H 'Content-Type: image/png' --data-binary @/tmp/smoke.png | python -c 'import json,sys; data=json.load(sys.stdin); assert (data["width"],data["height"]) == (64,48) and isinstance(data["detections"],list)'
+      - name: Show container logs
+        if: failure()
+        run: docker logs detector || true

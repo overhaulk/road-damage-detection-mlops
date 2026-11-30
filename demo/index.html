@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>YOLOv8 Road Damage Evaluation</title><style>
+:root{color-scheme:dark;background:#111921;color:#eef3f9;font:16px/1.55 'Segoe UI',sans-serif}body{max-width:65rem;margin:0 auto;padding:1.5rem clamp(1rem,4vw,3rem)}a{color:#abdbff}header{display:flex;justify-content:space-between;gap:1rem;border-bottom:1px solid #394958;padding-bottom:.9rem}h1{font-size:clamp(2.3rem,6vw,4rem);line-height:1.05;margin:1.7rem 0 .7rem;letter-spacing:-.045em}p{color:#bfd0df;max-width:66ch}section{border:1px solid #394958;background:#192631;padding:1.1rem 1.4rem;border-radius:.6rem;margin:1.25rem 0}h2{margin:0 0 .5rem}label{display:block;margin:.7rem 0 .35rem}select{max-width:100%;font:inherit;padding:.4rem;background:#243746;color:#fff;border:1px solid #577487;border-radius:.3rem}li{margin:.5rem 0}table{border-collapse:collapse;width:100%}td,th{padding:.55rem 0;border-bottom:1px solid #394958;text-align:left}output{color:#bde5ff}small{color:#bfd0df}
+</style>
+<header><strong>Road Damage Detection</strong><a href="https://github.com/overhaulk/road-damage-detection-mlops">Source on GitHub</a></header>
+<main><h1>Review the pothole detection baseline.</h1><p>Explore the recorded Colab evaluation and how the test split was constructed.</p>
+<section><h2>Recorded metrics</h2><p id="summary">Loading…</p><table><thead><tr><th scope="col">Metric</th><th scope="col">Value</th></tr></thead><tbody id="metrics"></tbody></table></section>
+<section><h2>Evaluation limits</h2><p id="scope"></p><p>The hosted page displays recorded metrics. Run the container with a local trained checkpoint for inference.</p></section>
+<a href="results.json">Download baseline metrics JSON</a></main>
+<script>
+const get=(id)=>document.getElementById(id);
+fetch('results.json').then((r)=>{if(!r.ok)throw Error(r.status);return r.json()}).then((data)=>{
+  get('summary').textContent=data.model + ' · ' + data.images + ' images · ' + data.instances + ' annotated instances';
+  get('scope').textContent=data.limitations;
+  Object.entries(data.metrics).forEach(([name,value])=>{const row=get('metrics').insertRow();row.insertCell().textContent=name;row.insertCell().textContent=value.toFixed(4)});
+}).catch(()=>{get('summary').textContent='The recorded metrics could not be loaded.'});
+</script></html>
