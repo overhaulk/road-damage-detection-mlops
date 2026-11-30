@@ -17,3 +17,6 @@ outputs/
 *.tar.gz
 *.env
 mlflow.db
+
+.venv/
+*.egg-info/

@@ -1,0 +1,22 @@
+[build-system]
+requires = ["setuptools>=70"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "road-damage-detection"
+version = "0.1.0"
+description = "YOLOv8 pothole detection with split validation and local model serving"
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+
+[project.optional-dependencies]
+api = ["fastapi==0.116.1", "uvicorn==0.35.0", "Pillow==12.2.0"]
+test = ["fastapi==0.116.1", "httpx==0.28.1", "Pillow==12.2.0"]
+model = ["ultralytics==8.4.76"]
+
+[project.scripts]
+road-damage-data = "road_damage.dataset:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
